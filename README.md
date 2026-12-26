@@ -4,6 +4,10 @@ A hybrid search engine over my own Substack writing. You ask a question, it retu
 
 It exists because "search" is the one AI product every developer claims to have built and few can explain. This one is small enough to read in an afternoon and honest enough to fail in public: the numbers below are measured, not asserted, and the failures are listed at the bottom.
 
+[![CI](https://github.com/Gunjannnn30/writing-search/actions/workflows/ci.yml/badge.svg)](https://github.com/Gunjannnn30/writing-search/actions/workflows/ci.yml)
+
+**Live demo:** [gunjannnn30.github.io/writing-search](https://gunjannnn30.github.io/writing-search/) runs the snapshot build, which replays recorded responses for the eight example questions. Free-text search needs the backend: `docker compose up` starts it, or point the front end at a deployed API with `NEXT_PUBLIC_API_URL`.
+
 ```
 query
   │
