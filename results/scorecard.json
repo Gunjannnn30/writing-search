@@ -1,0 +1,871 @@
+{
+  "systems": {
+    "dense": {
+      "recall@1": 0.815,
+      "recall@5": 0.963,
+      "recall@10": 1.0,
+      "mrr": 0.873,
+      "misses": 0,
+      "latency_ms": {
+        "mean": 20.7,
+        "median": 20.6,
+        "p95": 23.5
+      }
+    },
+    "sparse": {
+      "recall@1": 0.741,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.844,
+      "misses": 0,
+      "latency_ms": {
+        "mean": 19.6,
+        "median": 19.8,
+        "p95": 21.4
+      }
+    },
+    "hybrid": {
+      "recall@1": 0.815,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.892,
+      "misses": 0,
+      "latency_ms": {
+        "mean": 19.1,
+        "median": 19.3,
+        "p95": 21.2
+      }
+    },
+    "hybrid+rerank": {
+      "recall@1": 0.926,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.954,
+      "misses": 0,
+      "latency_ms": {
+        "mean": 349.0,
+        "median": 353.2,
+        "p95": 378.0
+      }
+    }
+  },
+  "per_question": [
+    {
+      "id": "q01",
+      "question": "what is the difference between AI and AGI",
+      "relevant": [
+        "ai-vs-agi-and-what-it-means-for-your-001",
+        "ai-vs-agi-and-what-it-means-for-your-002"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "ai-vs-agi-and-what-it-means-for-your-001",
+          "ms": 19.9
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "ai-vs-agi-and-what-it-means-for-your-001",
+          "ms": 18.8
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "ai-vs-agi-and-what-it-means-for-your-001",
+          "ms": 18.3
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "ai-vs-agi-and-what-it-means-for-your-002",
+          "ms": 356.4
+        }
+      }
+    },
+    {
+      "id": "q02",
+      "question": "why does AI make problem solving and system design more valuable",
+      "relevant": [
+        "ai-vs-agi-and-what-it-means-for-your-004"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "ai-vs-agi-and-what-it-means-for-your-004",
+          "ms": 20.5
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "ai-vs-agi-and-what-it-means-for-your-004",
+          "ms": 19.2
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "ai-vs-agi-and-what-it-means-for-your-004",
+          "ms": 18.9
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "ai-vs-agi-and-what-it-means-for-your-004",
+          "ms": 362.6
+        }
+      }
+    },
+    {
+      "id": "q03",
+      "question": "how many of the vulnerabilities the AI found were actually reviewed by humans",
+      "relevant": [
+        "ai-can-find-20-year-old-bugs-but-008"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 2,
+          "top": "ai-can-find-20-year-old-bugs-but-013",
+          "ms": 22.6
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "ai-can-find-20-year-old-bugs-but-008",
+          "ms": 21.4
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "ai-can-find-20-year-old-bugs-but-008",
+          "ms": 21.2
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "ai-can-find-20-year-old-bugs-but-008",
+          "ms": 358.9
+        }
+      }
+    },
+    {
+      "id": "q04",
+      "question": "why do fuzzers and static analysis tools miss logical bugs",
+      "relevant": [
+        "ai-can-find-20-year-old-bugs-but-010"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "ai-can-find-20-year-old-bugs-but-010",
+          "ms": 21.5
+        },
+        "sparse": {
+          "rank": 2,
+          "top": "ai-can-find-20-year-old-bugs-but-014",
+          "ms": 20.3
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "ai-can-find-20-year-old-bugs-but-010",
+          "ms": 19.9
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "ai-can-find-20-year-old-bugs-but-010",
+          "ms": 353.2
+        }
+      }
+    },
+    {
+      "id": "q05",
+      "question": "what was the buffer overflow example with a 400 byte input and a 128 byte buffer",
+      "relevant": [
+        "ai-can-find-20-year-old-bugs-but-012"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "ai-can-find-20-year-old-bugs-but-012",
+          "ms": 22.7
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "ai-can-find-20-year-old-bugs-but-012",
+          "ms": 21.7
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "ai-can-find-20-year-old-bugs-but-012",
+          "ms": 21.2
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "ai-can-find-20-year-old-bugs-but-012",
+          "ms": 365.8
+        }
+      }
+    },
+    {
+      "id": "q06",
+      "question": "what are the limits of trusting an AI bug finder",
+      "relevant": [
+        "ai-can-find-20-year-old-bugs-but-013"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 3,
+          "top": "ai-can-find-20-year-old-bugs-but-011",
+          "ms": 20.6
+        },
+        "sparse": {
+          "rank": 5,
+          "top": "ai-can-find-20-year-old-bugs-but-007",
+          "ms": 19.0
+        },
+        "hybrid": {
+          "rank": 3,
+          "top": "ai-can-find-20-year-old-bugs-but-011",
+          "ms": 18.8
+        },
+        "hybrid+rerank": {
+          "rank": 4,
+          "top": "ai-can-find-20-year-old-bugs-but-007",
+          "ms": 329.8
+        }
+      }
+    },
+    {
+      "id": "q07",
+      "question": "what is data leakage and why is a model that looks good secretly broken",
+      "relevant": [
+        "why-90-of-ai-models-fail-the-hidden-079",
+        "why-90-of-ai-models-fail-the-hidden-080"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-079",
+          "ms": 22.4
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-079",
+          "ms": 21.0
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-079",
+          "ms": 20.3
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-079",
+          "ms": 346.1
+        }
+      }
+    },
+    {
+      "id": "q08",
+      "question": "why does feature scaling matter for distance based models",
+      "relevant": [
+        "why-90-of-ai-models-fail-the-hidden-085",
+        "why-90-of-ai-models-fail-the-hidden-086",
+        "why-90-of-ai-models-fail-the-hidden-087"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-086",
+          "ms": 21.0
+        },
+        "sparse": {
+          "rank": 4,
+          "top": "why-90-of-ai-models-fail-the-hidden-109",
+          "ms": 20.0
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-086",
+          "ms": 19.5
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-086",
+          "ms": 321.8
+        }
+      }
+    },
+    {
+      "id": "q09",
+      "question": "when should I use one hot encoding instead of label encoding",
+      "relevant": [
+        "why-90-of-ai-models-fail-the-hidden-094",
+        "why-90-of-ai-models-fail-the-hidden-095",
+        "why-90-of-ai-models-fail-the-hidden-097",
+        "why-90-of-ai-models-fail-the-hidden-098"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-095",
+          "ms": 21.8
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-095",
+          "ms": 20.4
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-095",
+          "ms": 20.2
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-098",
+          "ms": 371.6
+        }
+      }
+    },
+    {
+      "id": "q10",
+      "question": "how does SMOTE create synthetic examples for the minority class",
+      "relevant": [
+        "why-90-of-ai-models-fail-the-hidden-159",
+        "why-90-of-ai-models-fail-the-hidden-160"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 3,
+          "top": "why-90-of-ai-models-fail-the-hidden-077",
+          "ms": 21.9
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-160",
+          "ms": 20.6
+        },
+        "hybrid": {
+          "rank": 2,
+          "top": "why-90-of-ai-models-fail-the-hidden-077",
+          "ms": 20.0
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-160",
+          "ms": 358.8
+        }
+      }
+    },
+    {
+      "id": "q11",
+      "question": "what is the difference between overfitting and underfitting",
+      "relevant": [
+        "why-90-of-ai-models-fail-the-hidden-129",
+        "why-90-of-ai-models-fail-the-hidden-130",
+        "why-90-of-ai-models-fail-the-hidden-133",
+        "why-90-of-ai-models-fail-the-hidden-134",
+        "why-90-of-ai-models-fail-the-hidden-135"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-129",
+          "ms": 21.4
+        },
+        "sparse": {
+          "rank": 3,
+          "top": "why-90-of-ai-models-fail-the-hidden-128",
+          "ms": 19.5
+        },
+        "hybrid": {
+          "rank": 2,
+          "top": "why-90-of-ai-models-fail-the-hidden-128",
+          "ms": 19.0
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-135",
+          "ms": 312.3
+        }
+      }
+    },
+    {
+      "id": "q12",
+      "question": "why is accuracy a misleading metric when the classes are imbalanced",
+      "relevant": [
+        "why-90-of-ai-models-fail-the-hidden-136",
+        "why-90-of-ai-models-fail-the-hidden-137",
+        "why-90-of-ai-models-fail-the-hidden-139",
+        "why-90-of-ai-models-fail-the-hidden-140"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 4,
+          "top": "why-90-of-ai-models-fail-the-hidden-076",
+          "ms": 22.0
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-137",
+          "ms": 21.3
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-137",
+          "ms": 20.6
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-137",
+          "ms": 402.4
+        }
+      }
+    },
+    {
+      "id": "q13",
+      "question": "what is k-fold cross validation and why use it",
+      "relevant": [
+        "why-90-of-ai-models-fail-the-hidden-143"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-143",
+          "ms": 24.4
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-143",
+          "ms": 20.5
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-143",
+          "ms": 20.3
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-143",
+          "ms": 377.5
+        }
+      }
+    },
+    {
+      "id": "q14",
+      "question": "what went wrong with the McDonalds AI drive through",
+      "relevant": [
+        "why-90-of-ai-models-fail-the-hidden-157"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-157",
+          "ms": 19.3
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-157",
+          "ms": 18.6
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-157",
+          "ms": 17.7
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-157",
+          "ms": 338.0
+        }
+      }
+    },
+    {
+      "id": "q15",
+      "question": "why do we split data into a training set and a test set",
+      "relevant": [
+        "why-90-of-ai-models-fail-the-hidden-120",
+        "why-90-of-ai-models-fail-the-hidden-121"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-120",
+          "ms": 20.9
+        },
+        "sparse": {
+          "rank": 2,
+          "top": "why-90-of-ai-models-fail-the-hidden-122",
+          "ms": 19.8
+        },
+        "hybrid": {
+          "rank": 2,
+          "top": "why-90-of-ai-models-fail-the-hidden-122",
+          "ms": 19.3
+        },
+        "hybrid+rerank": {
+          "rank": 2,
+          "top": "why-90-of-ai-models-fail-the-hidden-081",
+          "ms": 378.0
+        }
+      }
+    },
+    {
+      "id": "q16",
+      "question": "how do you detect outliers in a dataset",
+      "relevant": [
+        "why-90-of-ai-models-fail-the-hidden-063",
+        "why-90-of-ai-models-fail-the-hidden-065",
+        "why-90-of-ai-models-fail-the-hidden-066"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-066",
+          "ms": 18.7
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-066",
+          "ms": 20.4
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-066",
+          "ms": 17.5
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-066",
+          "ms": 344.8
+        }
+      }
+    },
+    {
+      "id": "q17",
+      "question": "what are the ten laws of data preprocessing",
+      "relevant": [
+        "why-90-of-ai-models-fail-the-hidden-221",
+        "why-90-of-ai-models-fail-the-hidden-222"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-221",
+          "ms": 18.5
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-221",
+          "ms": 20.3
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-221",
+          "ms": 17.0
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-221",
+          "ms": 334.7
+        }
+      }
+    },
+    {
+      "id": "q18",
+      "question": "what is feature engineering and why does it matter",
+      "relevant": [
+        "why-90-of-ai-models-fail-the-hidden-106",
+        "why-90-of-ai-models-fail-the-hidden-107"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-106",
+          "ms": 17.7
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-106",
+          "ms": 16.7
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-106",
+          "ms": 20.1
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-106",
+          "ms": 332.5
+        }
+      }
+    },
+    {
+      "id": "q19",
+      "question": "what is different about preprocessing time series data",
+      "relevant": [
+        "why-90-of-ai-models-fail-the-hidden-179",
+        "why-90-of-ai-models-fail-the-hidden-180"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-179",
+          "ms": 20.9
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-179",
+          "ms": 19.7
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-179",
+          "ms": 20.3
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-179",
+          "ms": 362.2
+        }
+      }
+    },
+    {
+      "id": "q20",
+      "question": "what is data augmentation and when should you use it",
+      "relevant": [
+        "why-90-of-ai-models-fail-the-hidden-163",
+        "why-90-of-ai-models-fail-the-hidden-164"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-163",
+          "ms": 18.8
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-163",
+          "ms": 20.4
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-163",
+          "ms": 17.5
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "why-90-of-ai-models-fail-the-hidden-163",
+          "ms": 354.6
+        }
+      }
+    },
+    {
+      "id": "q21",
+      "question": "what is an AI agent and what changed to make agents practical now",
+      "relevant": [
+        "from-ai-that-responds-to-ai-that-245",
+        "from-ai-that-responds-to-ai-that-246"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "from-ai-that-responds-to-ai-that-246",
+          "ms": 23.5
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "from-ai-that-responds-to-ai-that-246",
+          "ms": 19.9
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "from-ai-that-responds-to-ai-that-246",
+          "ms": 19.4
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "from-ai-that-responds-to-ai-that-246",
+          "ms": 357.1
+        }
+      }
+    },
+    {
+      "id": "q22",
+      "question": "what is MCP and why does it matter for agents",
+      "relevant": [
+        "from-ai-that-responds-to-ai-that-247"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "from-ai-that-responds-to-ai-that-247",
+          "ms": 19.5
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "from-ai-that-responds-to-ai-that-247",
+          "ms": 16.8
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "from-ai-that-responds-to-ai-that-247",
+          "ms": 16.6
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "from-ai-that-responds-to-ai-that-247",
+          "ms": 357.2
+        }
+      }
+    },
+    {
+      "id": "q23",
+      "question": "how does spotify turn a song into a vector",
+      "relevant": [
+        "how-spotify-knows-which-songs-sound-253",
+        "how-spotify-knows-which-songs-sound-254"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 6,
+          "top": "how-spotify-knows-which-songs-sound-259",
+          "ms": 19.2
+        },
+        "sparse": {
+          "rank": 2,
+          "top": "how-spotify-knows-which-songs-sound-256",
+          "ms": 18.5
+        },
+        "hybrid": {
+          "rank": 4,
+          "top": "how-spotify-knows-which-songs-sound-259",
+          "ms": 17.9
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "how-spotify-knows-which-songs-sound-253",
+          "ms": 340.2
+        }
+      }
+    },
+    {
+      "id": "q24",
+      "question": "why is song similarity different from recommendation similarity",
+      "relevant": [
+        "how-spotify-knows-which-songs-sound-256",
+        "how-spotify-knows-which-songs-sound-257"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "how-spotify-knows-which-songs-sound-256",
+          "ms": 19.8
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "how-spotify-knows-which-songs-sound-256",
+          "ms": 18.8
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "how-spotify-knows-which-songs-sound-256",
+          "ms": 19.0
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "how-spotify-knows-which-songs-sound-256",
+          "ms": 327.1
+        }
+      }
+    },
+    {
+      "id": "q25",
+      "question": "what is candidate generation in a recommender system",
+      "relevant": [
+        "how-spotify-and-netflix-actually-263"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "how-spotify-and-netflix-actually-263",
+          "ms": 19.7
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "how-spotify-and-netflix-actually-263",
+          "ms": 17.9
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "how-spotify-and-netflix-actually-263",
+          "ms": 17.7
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "how-spotify-and-netflix-actually-263",
+          "ms": 323.5
+        }
+      }
+    },
+    {
+      "id": "q26",
+      "question": "how does the feedback loop create an echo chamber",
+      "relevant": [
+        "how-spotify-and-netflix-actually-265",
+        "how-spotify-and-netflix-actually-266"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "how-spotify-and-netflix-actually-265",
+          "ms": 19.0
+        },
+        "sparse": {
+          "rank": 2,
+          "top": "how-spotify-and-netflix-actually-268",
+          "ms": 18.7
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "how-spotify-and-netflix-actually-265",
+          "ms": 17.3
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "how-spotify-and-netflix-actually-266",
+          "ms": 328.8
+        }
+      }
+    },
+    {
+      "id": "q27",
+      "question": "why is recommendation a product problem and not just a model problem",
+      "relevant": [
+        "how-spotify-and-netflix-actually-267",
+        "how-spotify-and-netflix-actually-268"
+      ],
+      "systems": {
+        "dense": {
+          "rank": 1,
+          "top": "how-spotify-and-netflix-actually-267",
+          "ms": 19.8
+        },
+        "sparse": {
+          "rank": 1,
+          "top": "how-spotify-and-netflix-actually-267",
+          "ms": 18.7
+        },
+        "hybrid": {
+          "rank": 1,
+          "top": "how-spotify-and-netflix-actually-267",
+          "ms": 19.3
+        },
+        "hybrid+rerank": {
+          "rank": 1,
+          "top": "how-spotify-and-netflix-actually-267",
+          "ms": 325.8
+        }
+      }
+    }
+  ],
+  "generated_at": "2026-12-26T21:21:47+00:00",
+  "questions": 27,
+  "passages": 270,
+  "posts": 6,
+  "dense_model": "BAAI/bge-small-en-v1.5",
+  "rerank_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+  "depth": 10
+}
