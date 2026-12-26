@@ -2,60 +2,123 @@
 
 A hybrid search engine over my own Substack writing. You ask a question, it returns the passages that answer it, and every card shows the score that passage got at each stage: embeddings, keywords, fusion, rerank.
 
-It exists because "search" is the one AI product every developer claims to have built and few can explain. This one is small enough to read in an afternoon and honest enough to fail in public: the numbers below are measured, not asserted, and the failures are listed at the bottom.
-
 [![CI](https://github.com/Gunjannnn30/writing-search/actions/workflows/ci.yml/badge.svg)](https://github.com/Gunjannnn30/writing-search/actions/workflows/ci.yml)
 
-**Live demo:** [gunjannnn30.github.io/writing-search](https://gunjannnn30.github.io/writing-search/) is the real thing, type anything. The page is a static export on GitHub Pages and the API behind it is a Cloudflare Worker (`writing-search-api.gunjan-workbusiness.workers.dev`) that runs the same pipeline on Workers AI and Vectorize. First request after a quiet spell pays a cold start of a few hundred milliseconds while the Worker loads the corpus; after that every query is served warm.
+**Live demo:** [gunjannnn30.github.io/writing-search](https://gunjannnn30.github.io/writing-search/) is the real thing, type anything. The page is a static export on GitHub Pages and the API behind it is a Cloudflare Worker that runs the whole pipeline on Workers AI and Vectorize. The first request after a quiet spell pays a cold start of a few hundred milliseconds while the Worker loads the corpus; after that every query is served warm.
 
-```
-query
-  │
-  ├─ dense retriever ── bge-small-en-v1.5 embedding → Qdrant cosine
-  ├─ sparse retriever ─ BM25 term weights → Qdrant sparse dot product
-  │
-  ├─ Reciprocal Rank Fusion inside Qdrant → 12 candidates
-  ├─ cross-encoder rerank (ms-marco MiniLM) → final order
-  └─ answer with all four scores, the ranks from each stage, and a one-line "why"
-```
+Everything below is measured on this corpus, not copied from a blog post. Where the deployed stack is worse than the local one, both numbers are printed.
 
-## What is in the box
+## Why I made this
 
-| Piece | What it does | Version |
-|---|---|---|
-| FastAPI backend | `GET /search`, `/health`, `/documents`, `/examples`, `/scorecard` | fastapi 0.162.5 |
-| Qdrant | Vector store, one collection, two named vectors per passage | qdrant-client 1.20.1 |
-| bge-small-en-v1.5 | Turns text into 384-number vectors, runs on CPU through ONNX | fastembed 0.9.1 |
-| BM25 | Keyword weights, computed in `sparse.py`, stored as Qdrant sparse vectors | our own, 90 lines |
-| ms-marco MiniLM-L-6 | Cross-encoder that re-reads the top candidates and re-orders them | fastembed 0.9.1 |
-| Next.js frontend | Search page with per-stage score bars | next 16.5.3, react 19.3.1 |
-| pytest / vitest | 29 backend tests, 5 frontend tests | pytest 9.2.0, vitest 5.1.2 |
+Every second résumé says "built a RAG pipeline". Almost none of them can answer the next question: why did that passage win, and what would you change if it lost?
 
-Nothing here needs a GPU. The whole backend fits in a small container, which is the point: a two-stage retriever plus a small reranker is the boring, cheap, correct way to build search.
+I wanted a project where search is not a black box. Six essays of mine, about 270 passages, one small embedding model, one keyword scorer I wrote myself, one fusion step I can explain on a whiteboard, and one reranker. Small enough that I can hold the whole thing in my head, honest enough that I publish the evaluation that makes it look bad.
 
-## Run it
+It also exists because I write. The posts are about things like why 90 percent of AI models fail in production, how Spotify and Netflix decide what you see next, and whether AI can find twenty year old security bugs. If someone reads one and wants to know what else I have said about data leakage, the answer should be one query away instead of a scroll through an archive.
 
-```bash
-docker compose up --build          # qdrant + indexer + api + web
-open http://localhost:3000
-```
+What I wanted to prove to myself, in order:
 
-Or without Docker:
+1. I can build retrieval that cites its source, not a chatbot that sounds confident.
+2. I can measure it, including the parts where a fancy stage adds nothing.
+3. I can run the same pipeline in two places, a laptop and the edge, and say exactly what each one costs.
 
-```bash
-make install                       # pip install -e "backend[dev]" && npm ci
-make index                         # builds the Qdrant index (~30 s, mostly model loading)
-make api                           # http://localhost:8000
-make web                           # http://localhost:3000
-make scorecard                     # rewrites results/scorecard.json
-make test                          # both suites
-```
+## What it does, in one query
 
-`make index` writes `backend/data/index/bm25_stats.json` and `manifest.json`, and creates the Qdrant collection. With no `SEARCH_QDRANT_URL` set, Qdrant runs embedded on disk at `backend/data/index/qdrant`, which is why the whole thing works with one process and no services.
+You type "why does my model look great in development and fail in production". Here is everything that happens between the keystroke and the first card.
+
+1. **Two retrievers run at once.** One turns the question into 384 numbers (an embedding) and asks the vector index for the closest passages by meaning. The other scores every passage by the exact words in the question, using BM25, which is the standard keyword scoring formula.
+2. **Their two ranked lists are merged** by reciprocal rank fusion, which rewards a passage for being near the top of either list rather than adding up two scores that are not on the same scale.
+3. **The best twelve candidates go to a reranker**, a cross-encoder that reads the question and each passage together and gives a single relevance score.
+4. **The top eight are returned**, each with the score it got at every stage, the rank it held in each list, the words it matched, and one sentence saying why it won.
+
+The point of showing all four numbers is that you can watch the retrievers disagree. A passage can be 40th by keywords and 3rd by meaning, and the fusion decides which of those opinions to trust.
+
+## The words I use, defined
+
+I have had to explain these in interviews, so they live here rather than in my head.
+
+- **Passage (or chunk).** A piece of a post, roughly a paragraph or two, cut so it can be scored and shown on its own. The whole corpus is 270 of them. Cutting matters: too long and a single paragraph of answer gets diluted, too short and the answer is split in half.
+- **Token.** A word or word-piece after splitting text up. `text.py` lowercases, splits on anything that is not a letter or digit, and drops about 100 common words ("the", "and") that carry no signal.
+- **Embedding.** A list of numbers that stands for the meaning of a piece of text. The model outputs 384 numbers for each passage, so each passage is a point in 384 dimensional space. Texts that mean similar things land near each other even when they share no words.
+- **Dense vector.** Another name for that embedding. Dense because every one of the 384 slots has a number in it.
+- **Sparse vector.** A list where almost every slot is zero, and only the words that actually appear in the passage are non-zero. Here the slots are words and the values are BM25 weights. Sparse because 270 passages use maybe a few thousand distinct words out of all the words in English.
+- **Cosine similarity.** How close two vectors point in the same direction, from 1 (identical direction) to 0 (unrelated). It ignores length, so a long passage is not automatically "closer" than a short one.
+- **BM25.** Best Matching 25, the keyword scoring formula that search engines used before neural anything. It scores a passage for a query using three ideas: a word that appears often in a passage matters (term frequency), a word that appears in many passages matters less (inverse document frequency), and a long passage should not win just for being long (length normalisation).
+- **Hybrid search.** Using a keyword retriever and a meaning retriever together, because each one fails where the other works. Keywords nail exact names and rare terms. Embeddings handle paraphrase.
+- **Fusion.** Combining two ranked lists into one. This project uses reciprocal rank fusion.
+- **Reciprocal rank fusion (RRF).** Score each item as 1 / (60 + its rank in that list), add the scores from both lists, sort. Only ranks are used, never the raw scores, because a cosine of 0.64 and a BM25 score of 7.5 are not comparable numbers. Averaging them would let whichever scale is bigger decide the answer.
+- **Cross-encoder (reranker).** A model that reads the question and one passage together, in the same pass, and outputs a relevance score. It sees the interaction between the words, which is why it is more accurate than either retriever. It is also why it is slow: it has to run once per candidate, not once per query.
+- **Bi-encoder.** The embedding model. It reads the question and the passage separately and compares the resulting vectors. Fast, because passages can be embedded once ahead of time.
+- **Top-k.** How many results you keep. The retriever proposes 40 candidates, fusion keeps 12, the reranker orders them, the page shows 8.
+- **R@1 (recall at one).** The share of questions where the first result is a passage a human labelled as answering it. Strict, and the honest headline number.
+- **MRR (mean reciprocal rank).** Average of 1 / rank of the first correct result. Rewards being second instead of tenth, not just being somewhere in the list.
+- **p95 latency.** The time under which 95 percent of queries finish. More useful than an average, because an average hides the slow tail.
+- **Vector index (Vectorize).** A database that stores embeddings and answers "which vectors are closest to this one" quickly. Brute force would compare against every passage; the index avoids most of that work.
+- **Upsert.** Insert if new, update if the same id already exists.
+- **Edge Worker.** Code that runs in a data centre near the person asking, not in one region. No server to keep alive, no cold container, but a strict CPU budget per request.
+- **ONNX.** A portable format for neural network weights, so the same model runs outside PyTorch. The local backend runs the models through ONNX on the CPU.
+
+## The stack, piece by piece, and what each choice costs
+
+There are two working backends for the same pipeline. That is deliberate: the local one is the reference implementation I can debug, the deployed one is what a stranger actually touches.
+
+### 1. The corpus
+
+Six posts, exported as markdown into `backend/data/docs/`, then cut into passages by `scripts/chunk_posts.py` and committed as `backend/data/chunks.json`. Passage ids are positional (`post-slug-007`), which is convenient and has one real cost: re-chunking shifts ids and invalidates the hand-written labels in `questions.json`. That is why the corpus and the labels are versioned together and why re-chunking is a deliberate act, not a side effect.
+
+### 2. Text handling, `backend/app/text.py`
+
+Lowercasing, tokenising, stopword removal, snippets, matched terms. About 90 lines, no dependencies. Every other file agrees with this one about what "the same word" means. Cost: none, and it is the file that decides what counts as a match everywhere else.
+
+### 3. BM25, `backend/app/sparse.py`
+
+The keyword scorer, written out rather than imported so the formula is visible. Two constants: `k1` controls how quickly repeated words stop helping, `b` controls how hard long passages are penalised. Standard values, 1.5 and 0.75, and the tuning log below shows I did not just trust them.
+
+The weights are stored as a **sparse vector** next to each passage inside Qdrant or Vectorize, so the keyword score is computed by the same database that holds the dense vectors. Cost: BM25 is essentially free (tens of milliseconds for the whole corpus) and it is the strongest single signal for exact names and rare words. It also cannot handle a paraphrase, which is the whole reason the embedding exists.
+
+### 4. Embeddings, `backend/app/embed.py` and Workers AI
+
+Local: `BAAI/bge-small-en-v1.5`, run through ONNX on the CPU, 384 dimensions, about 130 MB of weights downloaded once. Deployed: the same model family through Workers AI as `@cf/baai/bge-small-en-v1.5`, no download and no weights in the repo.
+
+Cost of this choice, honestly: 384 dimensions is small. A 1024 or 1536 dimension model would separate subtle paraphrases better and would triple the storage and the query cost. On 270 passages, small is right. On 270 thousand it would not be.
+
+### 5. The vector store
+
+Local: Qdrant, one collection, two named vectors per passage (dense and sparse), running either embedded on disk or in Docker. Deployed: Cloudflare Vectorize, one index, 384 dimensions, cosine metric, 270 vectors.
+
+Cost: Vectorize does not give me the sparse vector slot, so the deployed keyword pass runs in the Worker over the committed chunks instead of inside the database. Same formula, slightly different term statistics, and the evaluation below shows that difference is worth 7 points of R@1. That is the most interesting thing in this repo and it is not a rounding error.
+
+### 6. Fusion, `backend/app/search.py`
+
+Reciprocal rank fusion with `k = 60`, the constant from the original paper. Cost: one pass over two lists of 40, effectively free. It is also the stage people skip, and skipping it is why so many "hybrid" systems are just embeddings with a keyword fallback.
+
+### 7. The reranker
+
+Local: `Xenova/ms-marco-MiniLM-L-6-v2`, a small cross-encoder through ONNX. Deployed: `@cf/baai/bge-reranker-base` through Workers AI.
+
+Cost, measured: the local reranker adds 12 points of R@1 and costs about 356 ms at the 95th percentile against 21 ms for fusion alone. That is 18 times the latency for the last 12 points, which is a good trade on a résumé and a questionable one in a product. The deployed reranker adds nothing at all on this corpus, and the numbers section says so instead of hiding it.
+
+Passages are cut to 600 characters before the reranker sees them. That started as a latency trick and turned out to improve accuracy, because a cross-encoder's score gets diluted by a long passage where only the first paragraph answers the question.
+
+### 8. The API
+
+Local: FastAPI, four read endpoints (`/health`, `/search`, `/documents`, `/examples`, `/scorecard`), thin by design so every decision lives in `search.py` and can be tested without HTTP.
+
+Deployed: a Cloudflare Worker, `worker/src/index.js`, about 250 lines of plain JavaScript. It serves the API and, because the front end is a static export, the same Worker could serve the page too. Cost: a Worker has a strict CPU budget per request and no local disk, so anything that needs state has to live in Vectorize or be recomputed. The corpus is fetched once per isolate and cached, which is what the cold start is.
+
+### 9. The front end
+
+Next.js App Router, TypeScript, Tailwind. Two build modes: a normal server build for local development, and a static export that talks to a real API (`NEXT_PUBLIC_EXPORT=1`). There is a third mode used earlier, `NEXT_PUBLIC_SNAPSHOT=1`, which replays recorded responses so the page works with no server at all.
+
+Cost: a static export means no server side rendering per request, so the page shows the model names and the post count from `/health` after it loads rather than in the HTML. That is a fair trade for a demo that never goes down.
+
+### 10. Deployment
+
+GitHub Pages serves the static export from `docs/`. Cloudflare serves the API from a Worker at `writing-search-api.gunjan-workbusiness.workers.dev`, with Workers AI for both models and Vectorize for the index. Everything sits inside free tiers: no card on file anywhere, which is also why there is no managed vector cluster.
 
 ## The numbers
 
-27 questions, each labelled by hand with the one to five passages that actually answer it. 270 passages, 6 posts. Run `make scorecard` to reproduce; it rewrites `results/scorecard.json`.
+27 questions, each labelled by hand with the one to five passages that actually answer it. 270 passages, 6 posts. Run `make scorecard` to reproduce locally; it rewrites `results/scorecard.json`.
 
 | system | R@1 | R@5 | R@10 | MRR | p95 latency |
 |---|---|---|---|---|---|
@@ -67,12 +130,12 @@ make test                          # both suites
 What the numbers actually say:
 
 - **Recall@10 is useless here.** With 270 passages, every system puts the right passage in the top ten. Only R@1 and MRR separate them, which is why they are in the table.
-- **Each stage earns its place.** Keywords beat embeddings on exact names and rare words; embeddings beat keywords on paraphrases; fusion beats both; the reranker adds the last 12 points of R@1 at 18× the latency.
-- **The reranker is the expensive part and it is not free.** 378 ms p95 on CPU, against 21 ms for fusion alone. That is the whole latency budget of the app in one line.
+- **Each stage earns its place locally.** Keywords beat embeddings on exact names and rare words, embeddings beat keywords on paraphrases, fusion beats both, and the reranker adds the last 12 points of R@1.
+- **The reranker is the expensive part.** 378 ms p95 on CPU against 21 ms for fusion alone. That is the whole latency budget of the app in one line.
 
 ### The same measurement on Cloudflare
 
-The deployed stack is not the same model set as the local one, so it gets its own row rather than borrowing the numbers above. Same 27 questions, same labels, same rule: a hit is a labelled passage in the top ten. Reproduce with `python scripts/eval_worker.py`, which writes `results/scorecard-worker.json`.
+The deployed stack is not the same model set as the local one, so it gets its own table rather than borrowing the numbers above. Same 27 questions, same labels, same rule: a hit is a labelled passage in the top ten. Reproduce with `python scripts/eval_worker.py`, which writes `results/scorecard-worker.json`.
 
 | system (Cloudflare) | R@1 | R@5 | R@10 | MRR | p95 latency |
 |---|---|---|---|---|---|
@@ -83,8 +146,8 @@ The deployed stack is not the same model set as the local one, so it gets its ow
 
 Two of those numbers got worse when the stack moved, and the README should say so:
 
-- **Keyword search lost 7 points of R@1** (0.74 to 0.67). The BM25 here is the same 90 lines of code, so the difference is the corpus it is scored against: on Cloudflare the passages come from `chunks.json` fetched at the edge, and the term statistics are rebuilt per isolate rather than read from the committed `bm25_stats.json`. Same ranking function, slightly different collection statistics, different answer at rank one.
-- **The reranker bought nothing at all** (0.85 with it, 0.85 without), where the local cross-encoder bought 12 points. `bge-reranker-base` is a different checkpoint from `ms-marco-MiniLM-L-6-v2` and it disagrees with the fusion order on this corpus instead of improving it. It is still wired in because the point of the deployment is to run the real pipeline end to end, but the honest reading is that on this corpus, with this reranker, the extra 370 ms is not earning its keep. Swapping the checkpoint is the obvious next experiment, not a claim I can make today.
+- **Keyword search lost 7 points of R@1** (0.74 to 0.67). The BM25 code is the same 90 lines. What changed is where the statistics come from: on Cloudflare the passages arrive from `chunks.json` fetched at the edge and the term statistics are rebuilt per isolate, instead of being read from the committed `bm25_stats.json`. Same ranking function, slightly different collection statistics, a different answer at rank one.
+- **The reranker bought nothing** (0.85 with it, 0.85 without), where the local cross-encoder bought 12 points. `bge-reranker-base` is a different checkpoint from `ms-marco-MiniLM-L-6-v2` and on this corpus it disagrees with the fusion order instead of improving it. It stays wired in because the point of the deployment is to run the real pipeline end to end, but the extra 370 ms is not earning its keep here. Swapping the checkpoint is the obvious next experiment, not a claim I can make today.
 
 Tuning log, all measured on the same 27 questions:
 
@@ -96,123 +159,128 @@ Tuning log, all measured on the same 27 questions:
 | 20 candidates, 600 chars | 0.93 | 0.954 | 613 ms |
 | jina-reranker-v1-tiny instead of ms-marco | 0.81 | 0.876 | 780 ms |
 
-Two surprises worth remembering. Cutting passages to 600 characters before reranking *improved* accuracy, because a cross-encoder's score gets diluted by a long passage where only the first paragraph answers the question. And the "tiny, faster" reranker was neither faster nor better on this corpus, which is why the model choice is measured instead of assumed.
+Two surprises worth remembering. Cutting passages to 600 characters before reranking improved accuracy, because a cross-encoder's score gets diluted by a long passage where only the first paragraph answers the question. And the "tiny, faster" reranker was neither faster nor better on this corpus, which is why model choice here is measured instead of assumed.
+
+## Where it fails, and why
+
+These are the failures I know about. A search engine that does not list its failure modes is hiding them.
+
+1. **Out of domain questions return confident nonsense.** Ask about a topic I have never written about and you still get eight passages, because a vector index always returns the nearest neighbours. There is no "no answer" threshold, which is a real gap. A distance cutoff would help and would also silently drop legitimate answers, so it needs measuring, not guessing.
+2. **BM25 statistics are rebuilt per isolate on Cloudflare.** Fast, but it means two isolates could disagree at the margin, and it costs the 7 points described above.
+3. **Passage ids are positional.** Re-chunking invalidates the labels. The honest fix is content hashes as ids, which would also make the labels stable across re-chunking.
+4. **The corpus is fetched from a public URL at the edge.** Fine for a demo, wrong for a private corpus, where it would need to be bundled or fetched from a private store with a token.
+5. **No auth, rate limit or cache.** Anyone can hammer the Worker until the free daily allowance runs out, which is 10,000 Neurons and about 100,000 requests a day. Fine for a portfolio, not for a product.
+6. **One language, one author, 270 passages.** Every number here is measured on my own writing. It says nothing about a corpus a thousand times bigger, where chunking and index tuning would matter far more than the reranker.
+7. **The reranker can be worse than no reranker**, as the Cloudflare table shows. Cross-encoders are not a free upgrade, they are a bet on a checkpoint matching your corpus.
+8. **Cold start.** The first query after a quiet spell waits for the Worker to load and tokenise the corpus. It is a few hundred milliseconds, and it is real.
+
+## Frequently asked questions
+
+**Why not just use embeddings and skip the keywords?**
+Because embeddings are bad at exact things. If you search for a name, an error code or a rare term, the embedding may prefer a passage that is topically close but does not contain it. BM25 catches that. The two disagree in useful ways, which is the point of the fusion.
+
+**Why is the keyword score a vector at all?**
+So the keyword signal lives next to the passage in the same database and travels with it. In Qdrant it is a sparse vector with word ids as dimensions. On Cloudflare Vectorize there is no sparse slot, so the same weights are computed in the Worker instead. Same maths, different address.
+
+**Why reciprocal rank fusion and not just average the two scores?**
+A cosine similarity and a BM25 score live on different scales and mean different things. Averaging them lets whichever happens to have bigger numbers decide the result. RRF throws the raw scores away and keeps only the order, which is the part both retrievers actually agree on.
+
+**What does the reranker see that the retrievers do not?**
+Both texts at once. A bi-encoder turns the question and the passage into two vectors independently, so it can never notice that a specific phrase in the question is answered by a specific phrase in the passage. A cross-encoder reads them together and scores that interaction, which is why it is more accurate and why it must run once per candidate.
+
+**Why only 12 candidates into the reranker?**
+Because the cost is linear in candidates and the gain is not. The tuning log shows 20 candidates costing 613 ms for the same accuracy as 12 candidates at 356 ms. Twelve is where the curve flattens on this corpus.
+
+**How do you know the numbers are real?**
+Every question is labelled by hand with the passage ids that answer it, and the labels are committed. `make scorecard` reruns the whole thing and rewrites the JSON. The deployed stack has its own script, `scripts/eval_worker.py`, and its own committed result file. If I changed a model or a parameter, the diff shows in both.
+
+**Why is the Cloudflare keyword score worse?**
+Different term statistics. The local backend reads committed BM25 statistics built over the exact corpus file. The Worker rebuilds them from the chunks it fetched, per isolate. The formula is identical, the collection statistics are not, and rank one is where that shows.
+
+**Why does the deployed reranker add nothing?**
+Different checkpoint. `bge-reranker-base` is trained differently from `ms-marco-MiniLM-L-6-v2` and on 270 passages of technical writing it is not better. Rather than quietly drop the stage, the deployed numbers are published as measured, and the next experiment is written down.
+
+**Why two backends instead of one?**
+Because they answer different questions. The FastAPI plus Qdrant version is the reference I can step through with a debugger, and it is where the tuning happened. The Worker version is what someone can actually use without me running anything. Keeping both also makes the cost of each platform visible, which is the most interesting result in the repo.
+
+**What does it cost to run?**
+Nothing, and that shaped the design. Workers AI gives 10,000 Neurons a day free, Vectorize gives 30 million queried vector dimensions a month free on the Workers plan, GitHub Pages is free for a public repo. The trade is no managed vector cluster, which is why the sparse vector lives in the Worker instead of the database.
+
+**Why no answer, only passages?**
+Because an answer is a claim and a passage is evidence. The interesting part of search is knowing why a passage won, and a generated answer hides exactly that. If I add generation later it will sit on top of these scores, not replace them.
+
+**Can I run it myself?**
+Yes. `docker compose up` starts Qdrant and the backend, `make index` builds the index, `make scorecard` reproduces the numbers, and the front end runs with `npm run dev` pointed at `NEXT_PUBLIC_API_URL=http://localhost:8000`. Nothing needs an API key.
+
+**Why does the page show the model names and post count after load?**
+Because it is a static export. There is no server rendering per request, so `/health` fills those in on mount. It keeps the page working even if the API is asleep.
+
+**What would you change with ten times the corpus?**
+Chunking first, then the embedding model, then the index tuning. The reranker would move to the bottom of the list, because the numbers here already show it is the least reliable stage per millisecond spent.
 
 ## How the code is laid out
 
 Every file is short on purpose. Read them in this order.
 
 ### `backend/app/text.py`
-Tokenising, stopwords, snippets, matched terms. One function decides what "the same word" means everywhere else: lowercase, split on anything that is not a letter or digit, drop about 100 stopwords.
-
-**Why this way:** one tokeniser shared by the index and the query is what makes BM25 and the highlighting agree. Two tokenisers is the classic bug where search finds nothing but the highlights work.
-**Cost:** no stemming. "recommend" and "recommendations" are different tokens, so keyword search misses morphological matches and leans on embeddings to cover it.
-**Fails when:** the query uses a synonym with a different root ("kids" vs "children"). Nothing in this file can fix that.
+Tokenising, stopwords, snippets, matched terms. One function decides what "the same word" means everywhere else.
 
 ### `backend/app/corpus.py`
-Loads `data/chunks.json` into `Chunk` objects. A passage keeps the post it came from, so a result can link back to the original.
+Loads `chunks.json`, validates ids, gives every passage its doc, title, date and url.
 
 ### `backend/app/sparse.py`
-BM25 as Qdrant sparse vectors. Qdrant scores a sparse query as a dot product, so the whole formula lives in the document vector: `idf × saturated term frequency`, with `k1 = 1.5` and `b = 0.75`. The query vector is just the query's unique terms, each weighted 1.0.
-
-**Why this way:** a learned sparse model like SPLADE would add another ~100 MB model for a couple of points of recall on 270 passages. BM25 is the baseline you can defend in an interview, and every number it uses is visible.
-**Cost:** term ids are CRC32 hashes, so two different words can collide and add noise to a score. On a 30k-word vocabulary that is rare and cheap; on a large corpus you would keep a real term dictionary.
-**Fails when:** the passage repeats a rare word many times and outranks a passage that is actually about the topic. Saturation (`k1`) limits this but does not remove it.
+BM25. Builds term statistics once, then scores a query against every passage. Also produces the sparse vector stored with each passage.
 
 ### `backend/app/embed.py`
-The two neural models, both ONNX on CPU. `embed_documents` for indexing, `embed_query` for queries, `rerank` for the cross-encoder.
-
-**Why this way:** `query_embed` is not the same call as `embed`. BGE models expect an instruction prefix on the query side, and fastembed adds it for models that declare one. Using `embed` for queries silently costs recall.
-**Cost:** model loading is ~2 s at process start, so the API loads them once in a lifespan hook rather than per request.
-**Fails when:** the text is not English, or is mostly code, or is longer than the model's 512-token window (the tail is truncated).
+Wraps the embedding model and the reranker so the rest of the code never touches ONNX directly. Tests swap in a `FakeEmbedder` that returns deterministic bag-of-words vectors, so the suite runs in under a second without downloading a model.
 
 ### `backend/app/store.py`
-All Qdrant access: create the collection with one dense and one sparse vector field, upsert in batches, and the three query shapes (dense, sparse, hybrid with RRF).
-
-**Why this way:** RRF is done inside Qdrant, in one request, with no score normalisation to tune. RRF adds `1 / (60 + rank)` for each list a passage appears in, so it cannot be fooled by the two retrievers' incompatible score scales.
-**Cost:** RRF throws away the score gaps. A passage at rank 1 by a mile and one that barely made rank 1 get the same credit. Weighted fusion would keep that information and needs tuning to do it.
-**Fails when:** one retriever is much better than the other on your corpus. RRF gives them equal votes.
-
-### `backend/app/search.py`
-The pipeline itself, and the only file that knows the order of stages. Returns `Hit` objects carrying the score and rank from every stage plus a sentence explaining why the passage won.
-
-**Why this way:** both retrievers always run, even when you ask for one mode. Three extra milliseconds buy the per-stage scores the UI needs to explain itself, and it makes the mode switch a presentation choice rather than a second code path.
-**Cost:** a latency-tuned service would query only the mode it serves and skip the explainability queries.
-**Fails when:** the reranker's preference disagrees with the reader's. Two of the 27 questions still rank the right passage second, and both are cases where a neighbouring passage repeats the query's words more often.
+The Qdrant surface: create the collection with two named vectors, upsert, count, query dense and sparse.
 
 ### `backend/app/index.py`
-Builds everything: tokenise, BM25 statistics, dense vectors, upsert, write the manifest.
+The only slow step. Chunks, tokenises, embeds, builds the collection from scratch. Idempotent by design.
 
-**Why this way:** one command, idempotent, and the manifest records the model names, the dimension, the corpus hash and the build time, so a stale index is visible instead of silent.
-**Cost:** a full rebuild for a one-post change. At 270 passages that is 30 seconds; at a million you would want incremental upserts and a real ingestion queue.
+### `backend/app/search.py`
+The pipeline: two retrievers, fusion, rerank, and the `why` sentence for each hit. This is the file to read if you read one.
 
 ### `backend/app/api.py`
-Five read endpoints and CORS. The API is deliberately thin: all the logic is in `search.py`, so the HTTP layer can be tested with a stub service and the pipeline can be tested without HTTP.
-
-**Fails when:** someone sends 50 queries a second. There is no rate limit, no cache and no auth. It is a demo, and the README should not pretend otherwise.
+FastAPI surface. Thin, so every decision stays in `search.py` and can be tested without HTTP.
 
 ### `backend/app/scorecard.py`
-Measures instead of trusting: runs all four systems over the labelled questions, records the rank of the first correct passage, and writes recall@1/5/10, MRR, misses and latency to `results/scorecard.json`.
-
-**Why this way:** one warm-up query before timing, because otherwise the first measured query pays for model loading and the p95 is a lie.
-**Cost:** 27 questions is a small benchmark. A single mislabelled question moves MRR by 0.02.
-**Fails when:** the labels are wrong. They are mine, checked by reading each passage, and there is no second labeller to disagree with me.
+Runs all 27 questions through all four systems, writes `results/scorecard.json`, prints the table.
 
 ### `backend/app/snapshot.py`
-Calls the real pipeline for the eight example questions in all four modes and writes `frontend/public/snapshot.json`. The static demo build replays those responses, so the published page shows real numbers with no server behind it.
+Calls the real pipeline for the eight example questions in all four modes and writes `frontend/public/snapshot.json`, which is what the offline snapshot build replays.
+
+### `worker/src/index.js`
+The Cloudflare port. Same pipeline in plain JavaScript: Workers AI for embeddings and rerank, Vectorize for the dense index, BM25 in the Worker, RRF between them. Serves `/health`, `/search`, `/examples`, `/scorecard` and a one-time `/seed` that embeds the corpus into Vectorize.
 
 ### `frontend/`
-Next.js App Router, TypeScript, Tailwind v4. `app/page.tsx` holds the page state; `components/ResultCard.tsx` renders one result with its score bars; `components/ScoreBars.tsx` draws each stage relative to the best result for that stage, because a cosine of 0.6 is strong and an RRF of 0.6 is impossible. `lib/api.ts` is the only file that knows the backend exists, and it also implements the snapshot replay.
+Next.js App Router, TypeScript, Tailwind. `app/page.tsx` holds the page state, `components/ResultCard.tsx` renders one result with its score bars, `components/ScoreBars.tsx` draws each stage relative to the best result for that stage, because a cosine of 0.6 is strong and an RRF of 0.06 is normal. `lib/api.ts` is the only file that knows a backend exists, and it also implements the snapshot replay.
 
-**Fails when:** the backend is down. The page shows the error, and in snapshot mode the search box is disabled rather than pretending to search.
+## Tests
 
-### `backend/tests/` and `frontend/__tests__/`
-29 backend tests and 5 frontend tests. The backend tests never download a model: `FakeEmbedder` produces deterministic bag-of-words vectors and a term-overlap reranker, so the suite runs in under a second and asserts on our code rather than on a model's weights. The frontend tests render a real result card and check the scores, the stage badges, the highlight and the link.
+29 backend tests and 5 frontend tests. The backend tests never download a model: `FakeEmbedder` produces deterministic bag-of-words vectors and a term-overlap reranker, so the suite asserts on our code rather than on a model's weights. The frontend tests render a real result card and check the scores, the stage badges, the highlight and the link.
 
-## The corpus
+## Reproducing
 
-Six published posts from [gunjanjain30.substack.com](https://gunjanjain30.substack.com), fetched from the public Substack API (no login), converted to text, and cut into 270 passages of roughly 600–900 characters at paragraph boundaries. One post is a 25,000-word guide, which is why one source dominates the corpus (230 of the 270 passages).
+```bash
+# local pipeline
+cd backend && pip install -e ".[dev]"
+python -m app.index        # about 30 s, downloads ~130 MB of ONNX models once
+python -m app.scorecard    # rewrites results/scorecard.json and prints the table
+python -m pytest           # 29 tests, no model download
+uvicorn app.api:app --port 8000
 
-`scripts/chunk_posts.py` re-fetches and re-chunks. The committed `backend/data/chunks.json` is the canonical snapshot: passage ids are positional, so re-chunking shifts them and invalidates the labels in `questions.json`. That is a real lesson about evaluation data — the corpus and the labels are one artifact, and you version them together.
+# front end against the local API
+cd frontend && npm ci
+NEXT_PUBLIC_API_URL=http://localhost:8000 npm run dev
 
-## Where this fails
-
-Read this part before you trust anything above.
-
-1. **The corpus is small and one post dominates.** 27 questions over 270 passages is a smoke test, not a benchmark. Recall@10 is saturated and tells you nothing.
-2. **The labels are mine.** I wrote the questions and chose the passages that answer them. No second labeller, no inter-annotator agreement.
-3. **Chunk boundaries cut answers in half.** A paragraph-boundary chunker is simple and it splits some explanations across two passages.
-4. **No stemming, no synonyms, no query expansion.** A query using different words than the post relies entirely on the embedding stage.
-5. **The reranker costs 18× the fusion stage** locally and it is the difference between 0.81 and 0.93 R@1. On the Cloudflare deployment the same stage costs about 2.4× the fusion latency and adds nothing measurable, which is why the deployed numbers are published separately above instead of being folded into the local table.
-6. **BM25 term ids are CRC32 hashes.** Collisions add a little noise; a real dictionary would remove it.
-7. **No incremental indexing.** One new post means a full rebuild.
-8. **No auth, rate limiting or caching.** Fine for a demo, not for a public service.
-9. **Qdrant embedded mode is a development convenience.** It holds a lock on the directory, so one process at a time. The compose file runs a real Qdrant server.
-10. **The published demo is a snapshot.** It replays recorded responses for eight questions; free-text search needs the backend running.
-11. **English only, 512-token model window.** Long passages are truncated for embedding and for reranking.
-
-## What this would cost in production
-
-Two small CPU services and a managed vector database. The expensive parts are not compute, they are the things a real product needs and this does not have: ingestion for new posts, a way to evaluate changes without shipping them, and someone to look at the queries that return nothing.
-
-## FAQ
-
-**Why hybrid instead of just embeddings?** Because half of a personal corpus is names, numbers and exact phrases. Embeddings blur those; BM25 does not. The scorecard shows the gap: keywords win outright on some questions, embeddings win on others.
-
-**Why RRF instead of weighted score fusion?** It has no weights to tune, and it cannot be dominated by whichever retriever happens to produce larger numbers. The cost is that it ignores score gaps.
-
-**Why a cross-encoder reranker and not a bigger embedding model?** A reranker reads the query and the passage together, which is a different and much more accurate question than comparing two vectors. It is also the only stage you can add without re-embedding the corpus.
-
-**Why Qdrant?** It stores dense and sparse vectors in one collection and fuses them server-side, so hybrid search is one request instead of three plus your own merge code.
-
-**Why does the same query give slightly different scores on different machines?** ONNX runtime and CPU instruction sets differ. Rankings have been stable in my runs; the raw numbers are not bit-identical.
-
-**Why is `query_embed` used for queries and `embed` for documents?** BGE models are trained with an instruction prefix on the query side. fastembed adds it for models that declare one, so the two calls are not interchangeable.
+# the deployed stack's numbers
+python scripts/eval_worker.py dense,sparse
+python scripts/eval_worker.py hybrid,hybrid+rerank
+```
 
 ## Skills this repo demonstrates
 
-Python, FastAPI, TypeScript, Next.js, React, Docker, GitHub Actions, information retrieval, BM25, embeddings, vector search, Qdrant, reciprocal rank fusion, cross-encoder reranking, evaluation (recall@k, MRR), latency measurement, pytest, vitest, writing documentation.
-
-## Credits
-
-Corpus and code: Gunjan Jain. Models: `BAAI/bge-small-en-v1.5` and `Xenova/ms-marco-MiniLM-L-6-v2`, run locally through fastembed and onnxruntime.
+Retrieval and RAG, hybrid search, BM25 written from scratch, embeddings, vector databases (Qdrant and Vectorize), cross-encoder reranking, reciprocal rank fusion, evaluation design with hand-labelled relevance, latency budgeting, FastAPI, Cloudflare Workers, Workers AI, Next.js and TypeScript, GitHub Actions, and the habit of publishing the numbers that do not flatter the work.
