@@ -221,7 +221,10 @@ export default {
       if (url.pathname === "/examples") {
         const res = await fetch("https://raw.githubusercontent.com/Gunjannnn30/writing-search/main/backend/data/examples.json", { cf: { cacheTtl: 86400 } });
         const data = await res.json();
-        return json(Array.isArray(data) ? data : data.examples || []);
+        // The FastAPI service answers {"examples": [...]}; keep that shape so the
+        // front end reads .examples in both deployments.
+        const list = Array.isArray(data) ? data : data.examples || [];
+        return json({ examples: list });
       }
       if (url.pathname === "/search") {
         const q = (url.searchParams.get("q") || "").trim();
