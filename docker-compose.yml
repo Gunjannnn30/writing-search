@@ -1,0 +1,44 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.21.0
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant:/qdrant/storage
+
+  # Runs once: builds the collection and writes the BM25 statistics the API reads.
+  indexer:
+    build: ./backend
+    command: ["python", "-m", "app.index"]
+    environment:
+      SEARCH_QDRANT_URL: http://qdrant:6333
+    depends_on:
+      - qdrant
+    volumes:
+      - ./backend/data:/app/data
+
+  api:
+    build: ./backend
+    environment:
+      SEARCH_QDRANT_URL: http://qdrant:6333
+      SEARCH_CORS_ORIGINS: http://localhost:3000
+    ports:
+      - "8000:8000"
+    depends_on:
+      - qdrant
+      - indexer
+    volumes:
+      - ./backend/data:/app/data
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  qdrant:
