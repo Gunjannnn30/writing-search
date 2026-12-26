@@ -1,0 +1,12 @@
+{
+  "examples": [
+    "why do recommendations get stuck in an echo chamber",
+    "how does spotify know two songs sound similar",
+    "what is data leakage",
+    "how do I fix class imbalance with SMOTE",
+    "can AI find old security bugs in code",
+    "what changed to make AI agents practical",
+    "why is accuracy a misleading metric",
+    "how does candidate generation differ from ranking"
+  ]
+}

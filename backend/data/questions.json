@@ -1,0 +1,221 @@
+{
+ "about": "Hand-written questions with the passage ids that answer them. Labels point at 1-3 passages each; a hit is any labelled passage in the top k.",
+ "questions": [
+  {
+   "id": "q01",
+   "question": "what is the difference between AI and AGI",
+   "relevant": [
+    "ai-vs-agi-and-what-it-means-for-your-001",
+    "ai-vs-agi-and-what-it-means-for-your-002"
+   ]
+  },
+  {
+   "id": "q02",
+   "question": "why does AI make problem solving and system design more valuable",
+   "relevant": [
+    "ai-vs-agi-and-what-it-means-for-your-004"
+   ]
+  },
+  {
+   "id": "q03",
+   "question": "how many of the vulnerabilities the AI found were actually reviewed by humans",
+   "relevant": [
+    "ai-can-find-20-year-old-bugs-but-008"
+   ]
+  },
+  {
+   "id": "q04",
+   "question": "why do fuzzers and static analysis tools miss logical bugs",
+   "relevant": [
+    "ai-can-find-20-year-old-bugs-but-010"
+   ]
+  },
+  {
+   "id": "q05",
+   "question": "what was the buffer overflow example with a 400 byte input and a 128 byte buffer",
+   "relevant": [
+    "ai-can-find-20-year-old-bugs-but-012"
+   ]
+  },
+  {
+   "id": "q06",
+   "question": "what are the limits of trusting an AI bug finder",
+   "relevant": [
+    "ai-can-find-20-year-old-bugs-but-013"
+   ]
+  },
+  {
+   "id": "q07",
+   "question": "what is data leakage and why is a model that looks good secretly broken",
+   "relevant": [
+    "why-90-of-ai-models-fail-the-hidden-079",
+    "why-90-of-ai-models-fail-the-hidden-080"
+   ]
+  },
+  {
+   "id": "q08",
+   "question": "why does feature scaling matter for distance based models",
+   "relevant": [
+    "why-90-of-ai-models-fail-the-hidden-085",
+    "why-90-of-ai-models-fail-the-hidden-086",
+    "why-90-of-ai-models-fail-the-hidden-087"
+   ]
+  },
+  {
+   "id": "q09",
+   "question": "when should I use one hot encoding instead of label encoding",
+   "relevant": [
+    "why-90-of-ai-models-fail-the-hidden-094",
+    "why-90-of-ai-models-fail-the-hidden-095",
+    "why-90-of-ai-models-fail-the-hidden-097",
+    "why-90-of-ai-models-fail-the-hidden-098"
+   ]
+  },
+  {
+   "id": "q10",
+   "question": "how does SMOTE create synthetic examples for the minority class",
+   "relevant": [
+    "why-90-of-ai-models-fail-the-hidden-159",
+    "why-90-of-ai-models-fail-the-hidden-160"
+   ]
+  },
+  {
+   "id": "q11",
+   "question": "what is the difference between overfitting and underfitting",
+   "relevant": [
+    "why-90-of-ai-models-fail-the-hidden-129",
+    "why-90-of-ai-models-fail-the-hidden-130",
+    "why-90-of-ai-models-fail-the-hidden-133",
+    "why-90-of-ai-models-fail-the-hidden-134",
+    "why-90-of-ai-models-fail-the-hidden-135"
+   ]
+  },
+  {
+   "id": "q12",
+   "question": "why is accuracy a misleading metric when the classes are imbalanced",
+   "relevant": [
+    "why-90-of-ai-models-fail-the-hidden-136",
+    "why-90-of-ai-models-fail-the-hidden-137",
+    "why-90-of-ai-models-fail-the-hidden-139",
+    "why-90-of-ai-models-fail-the-hidden-140"
+   ]
+  },
+  {
+   "id": "q13",
+   "question": "what is k-fold cross validation and why use it",
+   "relevant": [
+    "why-90-of-ai-models-fail-the-hidden-143"
+   ]
+  },
+  {
+   "id": "q14",
+   "question": "what went wrong with the McDonalds AI drive through",
+   "relevant": [
+    "why-90-of-ai-models-fail-the-hidden-157"
+   ]
+  },
+  {
+   "id": "q15",
+   "question": "why do we split data into a training set and a test set",
+   "relevant": [
+    "why-90-of-ai-models-fail-the-hidden-120",
+    "why-90-of-ai-models-fail-the-hidden-121"
+   ]
+  },
+  {
+   "id": "q16",
+   "question": "how do you detect outliers in a dataset",
+   "relevant": [
+    "why-90-of-ai-models-fail-the-hidden-063",
+    "why-90-of-ai-models-fail-the-hidden-065",
+    "why-90-of-ai-models-fail-the-hidden-066"
+   ]
+  },
+  {
+   "id": "q17",
+   "question": "what are the ten laws of data preprocessing",
+   "relevant": [
+    "why-90-of-ai-models-fail-the-hidden-221",
+    "why-90-of-ai-models-fail-the-hidden-222"
+   ]
+  },
+  {
+   "id": "q18",
+   "question": "what is feature engineering and why does it matter",
+   "relevant": [
+    "why-90-of-ai-models-fail-the-hidden-106",
+    "why-90-of-ai-models-fail-the-hidden-107"
+   ]
+  },
+  {
+   "id": "q19",
+   "question": "what is different about preprocessing time series data",
+   "relevant": [
+    "why-90-of-ai-models-fail-the-hidden-179",
+    "why-90-of-ai-models-fail-the-hidden-180"
+   ]
+  },
+  {
+   "id": "q20",
+   "question": "what is data augmentation and when should you use it",
+   "relevant": [
+    "why-90-of-ai-models-fail-the-hidden-163",
+    "why-90-of-ai-models-fail-the-hidden-164"
+   ]
+  },
+  {
+   "id": "q21",
+   "question": "what is an AI agent and what changed to make agents practical now",
+   "relevant": [
+    "from-ai-that-responds-to-ai-that-245",
+    "from-ai-that-responds-to-ai-that-246"
+   ]
+  },
+  {
+   "id": "q22",
+   "question": "what is MCP and why does it matter for agents",
+   "relevant": [
+    "from-ai-that-responds-to-ai-that-247"
+   ]
+  },
+  {
+   "id": "q23",
+   "question": "how does spotify turn a song into a vector",
+   "relevant": [
+    "how-spotify-knows-which-songs-sound-253",
+    "how-spotify-knows-which-songs-sound-254"
+   ]
+  },
+  {
+   "id": "q24",
+   "question": "why is song similarity different from recommendation similarity",
+   "relevant": [
+    "how-spotify-knows-which-songs-sound-256",
+    "how-spotify-knows-which-songs-sound-257"
+   ]
+  },
+  {
+   "id": "q25",
+   "question": "what is candidate generation in a recommender system",
+   "relevant": [
+    "how-spotify-and-netflix-actually-263"
+   ]
+  },
+  {
+   "id": "q26",
+   "question": "how does the feedback loop create an echo chamber",
+   "relevant": [
+    "how-spotify-and-netflix-actually-265",
+    "how-spotify-and-netflix-actually-266"
+   ]
+  },
+  {
+   "id": "q27",
+   "question": "why is recommendation a product problem and not just a model problem",
+   "relevant": [
+    "how-spotify-and-netflix-actually-267",
+    "how-spotify-and-netflix-actually-268"
+   ]
+  }
+ ]
+}
