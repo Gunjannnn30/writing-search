@@ -4,9 +4,13 @@ import type { NextConfig } from "next";
 // With NEXT_PUBLIC_SNAPSHOT=1 it builds to static files that replay recorded API
 // responses, which is what gets published as the public demo link.
 const snapshot = process.env.NEXT_PUBLIC_SNAPSHOT === "1";
+// Set when the snapshot is published under a subpath, as it is on GitHub Pages
+// (https://gunjannnn30.github.io/writing-search/). Empty for local and Vercel.
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 const nextConfig: NextConfig = {
   output: snapshot ? "export" : "standalone",
+  basePath,
   images: { unoptimized: true },
   trailingSlash: snapshot,
 };
