@@ -1,0 +1,24 @@
+[project]
+name = "writing-search-backend"
+version = "1.0.0"
+description = "Hybrid search over Gunjan Jain's Substack writing: BM25 + embeddings + RRF + cross-encoder rerank"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi==0.162.5",
+  "uvicorn[standard]==0.54.0",
+  "qdrant-client==1.20.1",
+  "fastembed==0.9.1",
+  "numpy==2.2.6",
+  "pydantic-settings==2.15.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "httpx==0.29.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["slow: loads the real embedding and rerank models"]
+
+[tool.setuptools]
+packages = ["app"]
