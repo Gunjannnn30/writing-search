@@ -17,5 +17,10 @@ COPY data ./data
 # Bake both models into the image: a cold container should not wait on a 130 MB download.
 RUN python -c "from app.config import settings; from app.embed import Embedder; Embedder(settings.dense_model, settings.rerank_model)"
 
+# Bake the index too: Qdrant runs embedded on disk in this image, so a cold
+# container starts with 270 passages already indexed and no startup work.
+ENV SEARCH_QDRANT_PATH=/app/data/index/qdrant
+RUN python -m app.index
+
 EXPOSE 8000
 CMD ["uvicorn", "app.api:app", "--host", "0.0.0.0", "--port", "8000"]
