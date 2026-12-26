@@ -1,0 +1,17 @@
+name = "writing-search-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Workers AI provides the embeddings and the reranker; Vectorize holds the dense index.
+[ai]
+binding = "AI"
+
+[[vectorize]]
+binding = "VECTORIZE"
+index_name = "writing-search"
+
+[vars]
+SEED_KEY = "seed-3f9c1a7b"
+
+[observability]
+enabled = true
