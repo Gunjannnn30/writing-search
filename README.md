@@ -6,7 +6,7 @@ It exists because "search" is the one AI product every developer claims to have 
 
 [![CI](https://github.com/Gunjannnn30/writing-search/actions/workflows/ci.yml/badge.svg)](https://github.com/Gunjannnn30/writing-search/actions/workflows/ci.yml)
 
-**Live demo:** [gunjannnn30.github.io/writing-search](https://gunjannnn30.github.io/writing-search/) runs the snapshot build, which replays recorded responses for the eight example questions. Free-text search needs the backend: `docker compose up` starts it, or point the front end at a deployed API with `NEXT_PUBLIC_API_URL`.
+**Live demo:** [gunjannnn30.github.io/writing-search](https://gunjannnn30.github.io/writing-search/) is the real thing, type anything. The page is a static export on GitHub Pages and the API behind it is a Cloudflare Worker (`writing-search-api.gunjan-workbusiness.workers.dev`) that runs the same pipeline on Workers AI and Vectorize. First request after a quiet spell pays a cold start of a few hundred milliseconds while the Worker loads the corpus; after that every query is served warm.
 
 ```
 query
@@ -69,6 +69,22 @@ What the numbers actually say:
 - **Recall@10 is useless here.** With 270 passages, every system puts the right passage in the top ten. Only R@1 and MRR separate them, which is why they are in the table.
 - **Each stage earns its place.** Keywords beat embeddings on exact names and rare words; embeddings beat keywords on paraphrases; fusion beats both; the reranker adds the last 12 points of R@1 at 18× the latency.
 - **The reranker is the expensive part and it is not free.** 378 ms p95 on CPU, against 21 ms for fusion alone. That is the whole latency budget of the app in one line.
+
+### The same measurement on Cloudflare
+
+The deployed stack is not the same model set as the local one, so it gets its own row rather than borrowing the numbers above. Same 27 questions, same labels, same rule: a hit is a labelled passage in the top ten. Reproduce with `python scripts/eval_worker.py`, which writes `results/scorecard-worker.json`.
+
+| system (Cloudflare) | R@1 | R@5 | R@10 | MRR | p95 latency |
+|---|---|---|---|---|---|
+| embeddings only, `@cf/baai/bge-small-en-v1.5` | 0.81 | 1.00 | 1.00 | 0.878 | 369 ms |
+| keywords only, BM25 in the Worker | 0.67 | 1.00 | 1.00 | 0.788 | 54 ms |
+| hybrid (RRF, no rerank) | 0.85 | 1.00 | 1.00 | 0.910 | 267 ms |
+| hybrid + rerank, `@cf/baai/bge-reranker-base` | 0.85 | 1.00 | 1.00 | 0.910 | 637 ms |
+
+Two of those numbers got worse when the stack moved, and the README should say so:
+
+- **Keyword search lost 7 points of R@1** (0.74 to 0.67). The BM25 here is the same 90 lines of code, so the difference is the corpus it is scored against: on Cloudflare the passages come from `chunks.json` fetched at the edge, and the term statistics are rebuilt per isolate rather than read from the committed `bm25_stats.json`. Same ranking function, slightly different collection statistics, different answer at rank one.
+- **The reranker bought nothing at all** (0.85 with it, 0.85 without), where the local cross-encoder bought 12 points. `bge-reranker-base` is a different checkpoint from `ms-marco-MiniLM-L-6-v2` and it disagrees with the fusion order on this corpus instead of improving it. It is still wired in because the point of the deployment is to run the real pipeline end to end, but the honest reading is that on this corpus, with this reranker, the extra 370 ms is not earning its keep. Swapping the checkpoint is the obvious next experiment, not a claim I can make today.
 
 Tuning log, all measured on the same 27 questions:
 
@@ -167,7 +183,7 @@ Read this part before you trust anything above.
 2. **The labels are mine.** I wrote the questions and chose the passages that answer them. No second labeller, no inter-annotator agreement.
 3. **Chunk boundaries cut answers in half.** A paragraph-boundary chunker is simple and it splits some explanations across two passages.
 4. **No stemming, no synonyms, no query expansion.** A query using different words than the post relies entirely on the embedding stage.
-5. **The reranker costs 18× the fusion stage** and it is the difference between 0.81 and 0.93 R@1. On a slower box that trade gets worse.
+5. **The reranker costs 18× the fusion stage** locally and it is the difference between 0.81 and 0.93 R@1. On the Cloudflare deployment the same stage costs about 2.4× the fusion latency and adds nothing measurable, which is why the deployed numbers are published separately above instead of being folded into the local table.
 6. **BM25 term ids are CRC32 hashes.** Collisions add a little noise; a real dictionary would remove it.
 7. **No incremental indexing.** One new post means a full rebuild.
 8. **No auth, rate limiting or caching.** Fine for a demo, not for a public service.
