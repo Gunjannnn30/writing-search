@@ -53,6 +53,11 @@ I have had to explain these in interviews, so they live here rather than in my h
 - **R@1 (recall at one).** The share of questions where the first result is a passage a human labelled as answering it. Strict, and the honest headline number.
 - **MRR (mean reciprocal rank).** Average of 1 / rank of the first correct result. Rewards being second instead of tenth, not just being somewhere in the list.
 - **p95 latency.** The time under which 95 percent of queries finish. More useful than an average, because an average hides the slow tail.
+- **Vector search.** Finding the nearest embeddings to a query's embedding instead of matching words. It answers "what else means this" and fails on exact names, error codes and rare terms, which is why it runs next to BM25 rather than instead of it.
+- **Retrieval.** The whole first half of the job: given a question, fetch the handful of passages worth reading. It is separate from ranking, which orders those passages, and from generation, which this project does not do. The page shows you the passage, never a written answer.
+- **Cold start.** The wait when code has to be loaded before it can serve the first request. A serverless function that has been idle pays it once; a container that has been up does not. The Worker here has no cold container to boot, so the cost is a one-time model load on the first query after a quiet spell.
+- **Cloudflare Worker.** A piece of code Cloudflare runs at its edge on every request, with no machine of mine behind it. `worker/src/index.js` is the whole API: it holds the BM25 index in memory, calls the embedding model, queries Vectorize, fuses, reranks and returns JSON.
+- **Cloudflare Pages.** Static file hosting. The exported front end in `docs/` is plain files, so Pages serves them as they are, with no server rendering and nothing to keep running.
 - **Vector index (Vectorize).** A database that stores embeddings and answers "which vectors are closest to this one" quickly. Brute force would compare against every passage; the index avoids most of that work.
 - **Upsert.** Insert if new, update if the same id already exists.
 - **Edge Worker.** Code that runs in a data centre near the person asking, not in one region. No server to keep alive, no cold container, but a strict CPU budget per request.
