@@ -226,6 +226,17 @@ export default {
         const list = Array.isArray(data) ? data : data.examples || [];
         return json({ examples: list });
       }
+      if (url.pathname === "/posts") {
+        const index = await corpus();
+        const byDoc = new Map();
+        for (const chunk of index.chunks) {
+          const row = byDoc.get(chunk.doc) || { doc: chunk.doc, title: chunk.title, date: chunk.date, url: chunk.url, passages: 0 };
+          row.passages += 1;
+          byDoc.set(chunk.doc, row);
+        }
+        const posts = [...byDoc.values()].sort((a, b) => (a.date < b.date ? 1 : -1));
+        return json({ posts, count: posts.length });
+      }
       if (url.pathname === "/search") {
         const q = (url.searchParams.get("q") || "").trim();
         if (!q) return json({ detail: "q is required" }, 422);
