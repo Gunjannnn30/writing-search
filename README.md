@@ -8,7 +8,26 @@ A hybrid search engine over my own Substack writing. You ask a question, it retu
 
 Everything below is measured on this corpus, not copied from a blog post. Where the deployed stack is worse than the local one, both numbers are printed.
 
+## What the demo is
+
+I write on Substack about AI. Six posts, about 270 paragraphs in total. This is a search box over those paragraphs.
+
+You type a question in your own words. It searches twice, once for meaning and once for the exact words, merges the two lists, and lets a slower model put the best passage first. What you get back is the passage itself, never a written answer, so you can read the source and judge it.
+
+Three screens:
+
+- **Ask.** The search box, four ways to search (best match, balanced, meaning only, exact words only), and the list of the six posts with their dates and how many paragraphs each one contributes. Nothing is hidden behind a query.
+- **The answer.** One card per passage: the post title as a link, the date, the passage with the words it matched highlighted, one plain sentence about why it came first, and a button to read the full post on Substack. The raw scores at every stage sit behind a "See the scores" toggle.
+- **When it has nothing.** If no passage is close enough, the page says it has not written about that rather than handing over its least bad guess, and offers three real questions to try instead. I would rather show you an honest blank than a confident wrong passage.
+
+![The home screen: one search box, four ways to search, and the six posts being searched with their dates and paragraph counts](assets/screenshots/home.webp)
+
+![An answer card: the post title, the date, the passage with the matched words highlighted, why it came first, and a link to read the full post](assets/screenshots/answer-card.webp)
+
+![The empty state: it says it has not written about that, explains what the posts do cover, and offers three questions to try](assets/screenshots/empty-state.webp)
+
 ## Why I made this
+
 
 Every second résumé says "built a RAG pipeline". Almost none of them can answer the next question: why did that passage win, and what would you change if it lost?
 
